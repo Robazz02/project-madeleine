@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e7">
+  <title>Petite Dégustation</title>
+  <meta name="description" content="A little tasting adventure for two.">
+  <style>
+    :root {
+      --paper: #f5f0e7; --card: #fffdf8; --ink: #33271f; --muted: #827568;
+      --line: #e5dbce; --accent: #8c4f37; --accent-dark: #693a2a;
+      --sage: #66745d; --shadow: 0 12px 35px rgba(58, 42, 30, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Georgia, "Times New Roman", serif; }
+    button, input { font: inherit; }
+    .shell { width: min(100% - 28px, 620px); margin: 0 auto; padding: 26px 0 48px; }
+    header { text-align: center; padding: 14px 0 24px; }
+    .eyebrow { font: 11px/1.4 Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+    h1 { font-size: clamp(34px, 9vw, 48px); font-weight: 400; letter-spacing: -.04em; margin: 9px 0 5px; }
+    .subtitle { color: var(--muted); font-style: italic; font-size: 16px; }
+    .rule { width: 54px; height: 1px; background: var(--accent); margin: 19px auto 0; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
+    .hidden { display: none !important; }
+    h2 { font-size: 25px; font-weight: 400; margin: 0 0 9px; }
+    p { line-height: 1.55; }
+    .muted { color: var(--muted); }
+    label { display: block; font: 12px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+    input[type=text], input[type=password] { width: 100%; padding: 14px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: 16px Arial, sans-serif; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 20px; }
+    .choice { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 10px; color: var(--ink); cursor: pointer; }
+    .choice.selected { border-color: var(--accent); background: #f8eee7; box-shadow: inset 0 0 0 1px var(--accent); }
+    .btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 15px 18px; background: var(--accent); color: white; font: 600 14px Arial, sans-serif; letter-spacing: .04em; cursor: pointer; }
+    .btn:disabled { opacity: .5; cursor: wait; }
+    .btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); margin-top: 10px; }
+    .progress { height: 4px; background: var(--line); border-radius: 10px; overflow: hidden; margin: 14px 0 22px; }
+    .progress > div { height: 100%; width: 0; background: var(--sage); transition: width .25s; }
+    .shop-count { font: 11px Arial, sans-serif; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+    .shop-name { font-size: 30px; margin: 7px 0 4px; font-weight: 400; }
+    .shop-note { font-style: italic; color: var(--muted); margin: 0 0 18px; }
+    .rating { padding: 14px 0 12px; border-top: 1px solid var(--line); }
+    .rating-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .rating-head strong { font-size: 17px; font-weight: 400; }
+    .score { font: 600 17px Arial, sans-serif; color: var(--accent); min-width: 24px; text-align: right; }
+    input[type=range] { width: 100%; accent-color: var(--accent); margin: 14px 0 2px; }
+    .scale { display: flex; justify-content: space-between; font: 10px Arial, sans-serif; color: #a29689; }
+    .status { font: 12px Arial, sans-serif; color: var(--muted); text-align: center; margin: 13px 0 0; min-height: 16px; }
+    .shop-list { list-style: none; padding: 0; margin: 20px 0; }
+    .shop-list li { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+    .done { color: var(--sage); font: 12px Arial, sans-serif; }
+    .result-card { border: 1px solid var(--line); border-radius: 13px; padding: 16px; margin: 12px 0; }
+    .result-card h3 { font-weight: 400; font-size: 22px; margin: 0 0 8px; }
+    .big-score { font: 36px Georgia, serif; color: var(--accent); }
+    .small { font: 12px Arial, sans-serif; color: var(--muted); }
+    .winner { color: var(--sage); font-style: italic; }
+    footer { text-align: center; color: #9a8d80; font: 11px Arial, sans-serif; letter-spacing: .08em; margin-top: 25px; }
+    .error { color: #a33b2f; font: 13px Arial, sans-serif; line-height: 1.5; margin-top: 12px; }
+    @media (max-width: 420px) { .panel { padding: 18px; } .shop-name { font-size: 27px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="eyebrow">A little adventure for two</div>
+      <h1>Petite Dégustation</h1>
+      <div class="subtitle">The Ridgewood pastry crawl</div>
+      <div class="rule"></div>
+    </header>
+
+    <section id="welcome" class="panel">
+      <h2>Bienvenue.</h2>
+      <p class="muted">Three stops. A few sweet discoveries. Two very important opinions. Rate each pastry stop on your own, then compare notes when you're both finished.</p>
+      <label for="accessCode">Your shared crawl code</label>
+      <input id="accessCode" type="password" autocomplete="off" placeholder="Enter the code you were given">
+      <label>Who's tasting?</label>
+      <div class="choices">
+        <button class="choice selected" data-person="You" type="button">You</button>
+        <button class="choice" data-person="Guest" type="button">Guest</button>
+      </div>
+      <button id="startBtn" class="btn">LET'S TASTE</button>
+      <div id="welcomeError" class="error"></div>
+    </section>
+
+    <section id="ratingScreen" class="panel hidden">
+      <div class="shop-count" id="shopCount">STOP 1 OF 3</div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="shop-name" id="shopName"></div>
+      <p class="shop-note">Trust your taste. There are no wrong answers.</p>
+      <div id="ratings"></div>
+      <button id="saveBtn" class="btn">SAVE & CONTINUE</button>
+      <div id="ratingStatus" class="status"></div>
+      <div id="ratingError" class="error"></div>
+    </section>
+
+    <section id="reviewScreen" class="panel hidden">
+      <h2>Your tasting notes.</h2>
+      <p class="muted">You've rated all three stops. Take a final look, then submit your scorecard. Your ratings stay private until both scorecards are submitted.</p>
+      <ul class="shop-list" id="reviewList"></ul>
+      <button id="submitBtn" class="btn">SUBMIT MY SCORECARD</button>
+      <div id="reviewStatus" class="status"></div>
+      <div id="reviewError" class="error"></div>
+    </section>
+
+    <section id="waitingScreen" class="panel hidden">
+      <h2>Scorecard submitted.</h2>
+      <p class="muted">Your ratings are safely in. The results will appear when the other taster has submitted their scorecard too.</p>
+      <div class="rule"></div>
+      <p class="status" id="waitingStatus">Waiting for the second scorecard…</p>
+      <button id="checkBtn" class="btn secondary">CHECK FOR RESULTS</button>
+    </section>
+
+    <section id="resultsScreen" class="panel hidden">
+      <div class="eyebrow">The final verdict</div>
+      <h2>Deux avis, une dégustation.</h2>
+      <p class="muted">The scores are in. Here's how your tastes compare.</p>
+      <div id="results"></div>
+      <button id="restartBtn" class="btn secondary">BACK TO THE BEGINNING</button>
+    </section>
+    <footer>MADE FOR THE LOVE OF SOMETHING SWEET</footer>
+  </main>
+
+<script>
+(() => {
+  // This is the public Apps Script web-app URL. It is not a password.
+  const API_URL = "https://script.google.com/macros/s/AKfycbzdDUA9GUlwF_m2leg-8cpnsnuhmgdbKRIaNMN-yT_srR9AxvKxYv-e2354t1Fl0PjZ8g/exec";
+  const SHOPS = [
+    { name: "Pierre & Michel", note: "A French-inspired patisserie stop." },
+    { name: "Maroons Creamery", note: "A little something cool and creamy." },
+    { name: "Sook Pastry", note: "One more sweet stop before the verdict." }
+  ];
+  const CATEGORIES = [
+    { key: "taste", label: "Taste" },
+    { key: "presentation", label: "Presentation" },
+    { key: "creativity", label: "Creativity" },
+    { key: "overallExperience", label: "Overall experience" }
+  ];
+  const $ = id => document.getElementById(id);
+  let participant = "You";
+  let accessCode = "";
+  let ownRatings = {};
+  let currentIndex = 0;
+  let isBusy = false;
+
+  function show(id) {
+    ["welcome","ratingScreen","reviewScreen","waitingScreen","resultsScreen"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  }
+  function error(id, message) { $(id).textContent = message || ""; }
+  function post(payload) {
+    // Apps Script's browser response can be opaque because of Google's redirect.
+    // We submit a simple text/plain request, then confirm by reading status via JSONP.
+    return fetch(API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ ...payload, accessCode })
+    });
+  }
+  function getJSONP(action) {
+    return new Promise((resolve, reject) => {
+      const callback = "madeleineCallback" + Math.random().toString(36).slice(2);
+      const script = document.createElement("script");
+      const timeout = setTimeout(() => finish(new Error("The connection timed out. Please try again.")), 12000);
+      function finish(err, data) {
+        clearTimeout(timeout);
+        delete window[callback];
+        script.remove();
+        err ? reject(err) : resolve(data);
+      }
+      window[callback] = data => finish(null, data);
+      script.onerror = () => finish(new Error("Couldn't reach the spreadsheet. Check your connection and try again."));
+      const params = new URLSearchParams({ action, accessCode, participant, callback });
+      script.src = API_URL + "?" + params.toString();
+      document.body.appendChild(script);
+    });
+  }
+  async function refreshStatus() {
+    const data = await getJSONP("status");
+    if (!data.success) throw new Error(data.error || "Couldn't load your scorecard.");
+    ownRatings = data.ratings || {};
+    return data;
+  }
+  function renderShop() {
+    const shop = SHOPS[currentIndex];
+    $("shopCount").textContent = `STOP ${currentIndex + 1} OF ${SHOPS.length}`;
+    $("progressBar").style.width = `${(currentIndex / SHOPS.length) * 100}%`;
+    $("shopName").textContent = shop.name;
+    $("ratings").innerHTML = "";
+    const saved = ownRatings[shop.name] || {};
+    CATEGORIES.forEach(category => {
+      const value = Number(saved[category.key] || 7);
+      const wrap = document.createElement("div");
+      wrap.className = "rating";
+      const head = document.createElement("div");
+      head.className = "rating-head";
+      const label = document.createElement("strong");
+      label.textContent = category.label;
+      const score = document.createElement("span");
+      score.className = "score";
+      score.textContent = value + "/10";
+      head.append(label, score);
+      const slider = document.createElement("input");
+      slider.type = "range"; slider.min = "1"; slider.max = "10"; slider.step = "1"; slider.value = value;
+      slider.dataset.key = category.key;
+      slider.addEventListener("input", () => score.textContent = slider.value + "/10");
+      const scale = document.createElement("div");
+      scale.className = "scale";
+      scale.innerHTML = "<span>NOT FOR ME</span><span>EXCEPTIONAL</span>";
+      wrap.append(head, slider, scale);
+      $("ratings").appendChild(wrap);
+    });
+    $("saveBtn").textContent = currentIndex === SHOPS.length - 1 ? "SAVE & REVIEW" : "SAVE & CONTINUE";
+    $("progressBar").style.width = `${(currentIndex / SHOPS.length) * 100}%`;
+    error("ratingError", "");
+    $("ratingStatus").textContent = "";
+  }
+  function collectRatings() {
+    const result = {};
+    $("ratings").querySelectorAll("input[type=range]").forEach(el => result[el.dataset.key] = Number(el.value));
+    return result;
+  }
+  async function begin() {
+    accessCode = $("accessCode").value.trim();
+    if (!accessCode) { error("welcomeError", "Enter the shared crawl code first."); return; }
+    const btn = $("startBtn"); btn.disabled = true;
+    try {
+      const data = await refreshStatus();
+      if (data.submitted) { show("waitingScreen"); await checkResults(); return; }
+      currentIndex = SHOPS.findIndex(s => !ownRatings[s.name]);
+      if (currentIndex < 0) { showReview(); return; }
+      show("ratingScreen"); renderShop();
+    } catch (e) { error("welcomeError", e.message); }
+    finally { btn.disabled = false; }
+  }
+  async function saveCurrent() {
+    if (isBusy) return;
+    isBusy = true; $("saveBtn").disabled = true; error("ratingError", "");
+    const shop = SHOPS[currentIndex].name;
+    const ratings = collectRatings();
+    try {
+      await post({ action: "saveRating", participant, shop, ratings });
+      // Confirm the write by polling the participant's own scorecard.
+      await new Promise(r => setTimeout(r, 900));
+      const data = await refreshStatus();
+      if (!data.ratings[shop]) throw new Error("The save hasn't appeared yet. Please try again.");
+      ownRatings = data.ratings;
+      $("ratingStatus").textContent = "Saved.";
+      currentIndex = SHOPS.findIndex(s => !ownRatings[s.name]);
+      if (currentIndex === -1) { showReview(); }
+      else { renderShop(); }
+    } catch (e) { error("ratingError", e.message); }
+    finally { isBusy = false; $("saveBtn").disabled = false; }
+  }
+  function showReview() {
+    show("reviewScreen");
+    $("reviewList").innerHTML = "";
+    SHOPS.forEach(shop => {
+      const li = document.createElement("li");
+      const name = document.createElement("span"); name.textContent = shop.name;
+      const done = document.createElement("span"); done.className = "done"; done.textContent = ownRatings[shop.name] ? "RATED ✓" : "NOT YET RATED";
+      li.append(name, done); $("reviewList").appendChild(li);
+    });
+  }
+  async function submitScorecard() {
+    if (isBusy) return;
+    if (SHOPS.some(s => !ownRatings[s.name])) { error("reviewError", "Please rate all three stops before submitting."); return; }
+    isBusy = true; $("submitBtn").disabled = true; error("reviewError", "");
+    try {
+      await post({ action: "submitParticipant", participant });
+      await new Promise(r => setTimeout(r, 900));
+      const data = await refreshStatus();
+      if (!data.submitted) throw new Error("Your submission hasn't been confirmed. Please try again.");
+      show("waitingScreen");
+      await checkResults();
+    } catch (e) { error("reviewError", e.message); }
+    finally { isBusy = false; $("submitBtn").disabled = false; }
+  }
+  async function checkResults() {
+    try {
+      const data = await getJSONP("results");
+      if (data.success && data.ready) renderResults(data.results);
+      else $("waitingStatus").textContent = "Still waiting for the other scorecard…";
+    } catch (e) { $("waitingStatus").textContent = e.message; }
+  }
+  function renderResults(results) {
+    show("resultsScreen");
+    const host = $("results"); host.innerHTML = "";
+    const ranked = [...results].sort((a,b) => b.average - a.average);
+    const winner = ranked[0];
+    const heading = document.createElement("p");
+    heading.className = "winner";
+    heading.textContent = `The crowd favorite: ${winner.shop}`;
+    host.appendChild(heading);
+    ranked.forEach(item => {
+      const card = document.createElement("div"); card.className = "result-card";
+      const title = document.createElement("h3"); title.textContent = item.shop;
+      const big = document.createElement("div"); big.className = "big-score"; big.textContent = item.average.toFixed(1) + "/10";
+      const sub = document.createElement("div"); sub.className = "small";
+      sub.textContent = `You: ${item.youAverage.toFixed(1)}  ·  Guest: ${item.guestAverage.toFixed(1)}`;
+      const detail = document.createElement("p"); detail.className = "small";
+      detail.textContent = CATEGORIES.map(c => `${c.label}: ${(item.categories[c.key].average).toFixed(1)}`).join("   •   ");
+      card.append(title, big, sub, detail); host.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll(".choice").forEach(button => button.addEventListener("click", () => {
+    participant = button.dataset.person;
+    document.querySelectorAll(".choice").forEach(b => b.classList.toggle("selected", b === button));
+  }));
+  $("startBtn").addEventListener("click", begin);
+  $("saveBtn").addEventListener("click", saveCurrent);
+  $("submitBtn").addEventListener("click", submitScorecard);
+  $("checkBtn").addEventListener("click", checkResults);
+  $("restartBtn").addEventListener("click", () => { show("welcome"); $("accessCode").value = ""; });
+})();
+</script>
+</body>
+</html>
